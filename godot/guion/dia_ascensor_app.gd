@@ -66,6 +66,7 @@ func _mostrar_selector_ruta() -> void:
 	_caminante.set_physics_process(false)
 	_hud.visible = false
 
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_selector_ruta = ConfirmationDialog.new()
 	_selector_ruta.name = "SelectorRutaPlanta4"
 	_selector_ruta.title = "Bajar a la calle"
@@ -88,7 +89,11 @@ func _al_elegir_ruta(accion: StringName) -> void:
 func _quitar_selector_ruta() -> void:
 	if _selector_ruta == null:
 		return
+	# La acción personalizada no oculta el diálogo como lo hace Aceptar.
+	_selector_ruta.hide()
+	_selector_ruta.exclusive = false
 	_selector_ruta.queue_free()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_selector_ruta = null
 
 

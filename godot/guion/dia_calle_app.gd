@@ -68,7 +68,10 @@ func _entrar_en(fase: String) -> void:
 func _montar_animacion_ambiental(calle: Node3D) -> void:
 	if calle == null or not is_instance_valid(calle) or not calle.is_inside_tree():
 		return
-	if _mundo == null or _ventanas_vivas != null:
+	# queue_free conserva el mundo anterior hasta el final del fotograma.
+	if not is_instance_valid(_mundo) or not _mundo.is_ancestor_of(calle):
+		return
+	if _ventanas_vivas != null or _viento != null:
 		return
 	# El animador lo sirve la capa del sueño, que es el ancestro común: el cupo
 	# de piezas es del día entero, no de la calle.
