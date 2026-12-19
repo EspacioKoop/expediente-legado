@@ -89,11 +89,16 @@ func _posicion_en_ruta(distancia: float) -> Vector3:
 
 func _actualizar_camara() -> void:
 	var posicion := _posicion_en_ruta(_distancia)
-	var objetivo := _posicion_en_ruta(minf(_distancia + ANTICIPO_MIRADA, _longitud_total))
+	# Prolongar el último tramo evita que al llegar al portal la cámara mire
+	# verticalmente al suelo y pierda la referencia de giro.
+	var anticipo := _distancia + ANTICIPO_MIRADA
+	var objetivo := _posicion_en_ruta(anticipo)
+	if anticipo > _longitud_total:
+		var direccion: Vector3 = PUNTOS[-2].direction_to(PUNTOS[-1])
+		objetivo += direccion * (anticipo - _longitud_total)
 	_camara.position = ORIGEN + posicion + Vector3.UP * ALTURA_CAMARA
 	var mira := ORIGEN + objetivo + Vector3.UP * 0.38
-	if _camara.position.distance_to(mira) > 0.05:
-		_camara.look_at(mira, Vector3.UP)
+	_camara.look_at(to_global(mira), global_basis.y.normalized())
 
 
 func _montar_camara() -> void:
